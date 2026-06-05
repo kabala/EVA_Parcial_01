@@ -1,0 +1,180 @@
+﻿@model Test.ViewModels.SistemaReservacionViewModel
+
+@{
+    ViewData["Title"] = "Sistema de Reservación de Eventos";
+}
+
+<section class="hero-simple">
+    <h1>Sistema de Reservación de Eventos</h1>
+    <p>MVP simple para registrar eventos, clientes y reservaciones.</p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.MensajeExito))
+{
+    <div class="alerta ok">@Model.MensajeExito</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.MensajeError))
+{
+    <div class="alerta error">@Model.MensajeError</div>
+}
+
+<div class="grid-simple">
+    <section class="card-simple">
+        <h2>Crear evento</h2>
+        <form asp-action="CrearEvento" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alerta error resumen-validacion"></div>
+            <label asp-for="NuevoEvento.Nombre">Nombre</label>
+            <input asp-for="NuevoEvento.Nombre" />
+            <span asp-validation-for="NuevoEvento.Nombre" class="texto-error"></span>
+
+            <label asp-for="NuevoEvento.Descripcion">Descripción</label>
+            <textarea asp-for="NuevoEvento.Descripcion"></textarea>
+            <span asp-validation-for="NuevoEvento.Descripcion" class="texto-error"></span>
+
+            <label asp-for="NuevoEvento.Fecha">Fecha</label>
+            <input asp-for="NuevoEvento.Fecha" type="date" />
+            <span asp-validation-for="NuevoEvento.Fecha" class="texto-error"></span>
+
+            <label asp-for="NuevoEvento.Ubicacion">Ubicación</label>
+            <input asp-for="NuevoEvento.Ubicacion" />
+            <span asp-validation-for="NuevoEvento.Ubicacion" class="texto-error"></span>
+
+            <button type="submit">Guardar evento</button>
+        </form>
+    </section>
+
+    <section class="card-simple">
+        <h2>Crear cliente</h2>
+        <form asp-action="CrearCliente" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alerta error resumen-validacion"></div>
+            <label asp-for="NuevoCliente.Nombre">Nombre</label>
+            <input asp-for="NuevoCliente.Nombre" />
+            <span asp-validation-for="NuevoCliente.Nombre" class="texto-error"></span>
+
+            <label asp-for="NuevoCliente.Apellido">Apellido</label>
+            <input asp-for="NuevoCliente.Apellido" />
+            <span asp-validation-for="NuevoCliente.Apellido" class="texto-error"></span>
+
+            <label asp-for="NuevoCliente.Email">Email</label>
+            <input asp-for="NuevoCliente.Email" type="email" />
+            <span asp-validation-for="NuevoCliente.Email" class="texto-error"></span>
+
+            <label asp-for="NuevoCliente.Telefono">Teléfono</label>
+            <input asp-for="NuevoCliente.Telefono" />
+            <span asp-validation-for="NuevoCliente.Telefono" class="texto-error"></span>
+
+            <button type="submit">Guardar cliente</button>
+        </form>
+    </section>
+
+    <section class="card-simple">
+        <h2>Crear reservación</h2>
+        <form asp-action="CrearReservacion" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alerta error resumen-validacion"></div>
+            <label asp-for="NuevaReservacion.EventoId">Evento</label>
+            <select asp-for="NuevaReservacion.EventoId">
+                <option value="0">Selecciona un evento</option>
+                @foreach (var evento in Model.Eventos)
+                {
+                    <option value="@evento.EventoId">@evento.Nombre - @evento.Fecha.ToString("dd/MM/yyyy")</option>
+                }
+            </select>
+            <span asp-validation-for="NuevaReservacion.EventoId" class="texto-error"></span>
+
+            <label asp-for="NuevaReservacion.ClienteId">Cliente</label>
+            <select asp-for="NuevaReservacion.ClienteId">
+                <option value="0">Selecciona un cliente</option>
+                @foreach (var cliente in Model.Clientes)
+                {
+                    <option value="@cliente.ClienteId">@cliente.Nombre @cliente.Apellido</option>
+                }
+            </select>
+            <span asp-validation-for="NuevaReservacion.ClienteId" class="texto-error"></span>
+
+            <label asp-for="NuevaReservacion.CantidadPersonas">Cantidad de personas</label>
+            <input asp-for="NuevaReservacion.CantidadPersonas" type="number" min="1" max="100" />
+            <span asp-validation-for="NuevaReservacion.CantidadPersonas" class="texto-error"></span>
+
+            <button type="submit">Guardar reservación</button>
+        </form>
+    </section>
+ </div>
+
+<div class="grid-simple tablas">
+    <section class="card-simple">
+        <h2>Eventos</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Fecha</th>
+                    <th>Ubicación</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var evento in Model.Eventos)
+            {
+                <tr>
+                    <td>@evento.Nombre</td>
+                    <td>@evento.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@evento.Ubicacion</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card-simple">
+        <h2>Clientes</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var cliente in Model.Clientes)
+            {
+                <tr>
+                    <td>@cliente.Nombre @cliente.Apellido</td>
+                    <td>@cliente.Email</td>
+                    <td>@cliente.Telefono</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card-simple">
+        <h2>Reservaciones</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Evento</th>
+                    <th>Cliente</th>
+                    <th>Personas</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var reservacion in Model.Reservaciones)
+            {
+                <tr>
+                    <td>@reservacion.EventoNombre</td>
+                    <td>@reservacion.ClienteNombreCompleto</td>
+                    <td>@reservacion.CantidadPersonas</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
